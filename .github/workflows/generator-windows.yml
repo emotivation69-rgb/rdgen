@@ -352,6 +352,18 @@ jobs:
           Invoke-WebRequest -Uri https://raw.githubusercontent.com/bryangerlach/rdgen/refs/heads/master/.github/patches/themeColors.py -OutFile themeColors.py
           python themeColors.py
 
+      - name: pasoport - enlarge ID and password
+        continue-on-error: true
+        shell: python
+        run: |
+          import re
+          p = "flutter/lib/desktop/pages/desktop_home_page.dart"
+          s = open(p, encoding="utf-8").read()
+          s, n1 = re.subn(r"(style: TextStyle\(\s*fontSize: )22(,\s*\),)", r"\g<1>30\g<2>", s, count=1)
+          s, n2 = re.subn(r"style: TextStyle\(fontSize: 34\),".replace("34","15"), "style: TextStyle(fontSize: 34, fontWeight: FontWeight.bold),", s, count=1)
+          open(p, "w", encoding="utf-8").write(s)
+          print("pasoport font patch: ID", n1, "/ password", n2)
+
       - name: Patch remote printer port to spool file
         shell: python
         run: |
