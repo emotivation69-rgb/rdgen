@@ -364,6 +364,18 @@ jobs:
           open(p, "w", encoding="utf-8").write(s)
           print("pasoport font patch: ID", n1, "/ password", n2)
 
+      - name: pasoport - always 9-digit ID
+        continue-on-error: true
+        shell: python
+        run: |
+          p = "libs/hbb_common/src/config.rs"
+          s = open(p, encoding="utf-8").read()
+          old = "id &= 0x1FFFFFFF;"
+          n = s.count(old)
+          s = s.replace(old, "id &= 0x1FFFFFFF;\n                id += 100_000_000; // pasoport: always 9 digits", 1)
+          open(p, "w", encoding="utf-8").write(s)
+          print("pasoport 9-digit ID patch:", n)
+
       - name: Patch remote printer port to spool file
         shell: python
         run: |
