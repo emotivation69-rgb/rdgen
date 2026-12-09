@@ -376,6 +376,51 @@ jobs:
           open(p, "w", encoding="utf-8").write(s)
           print("pasoport 9-digit ID patch:", n)
 
+      - name: pasoport - relaunch QuickSupport after remote restart
+        continue-on-error: true
+        shell: python
+        run: |
+          # 1) portable launcher: remember where the downloaded exe is
+          p = "libs/portable/src/main.rs"
+          s = open(p, encoding="utf-8").read()
+          a = "    ) {\n        if click_setup {"
+          b = ("    ) {\n"
+               "        if let (Ok(me), Some(d)) = (std::env::current_exe(), exe.parent()) {\n"
+               "            let _ = std::fs::write(d.join(\"pasoport_launcher.txt\"), me.to_string_lossy().as_bytes());\n"
+               "        }\n"
+               "        if click_setup {")
+          n1 = s.count(a)
+          s = s.replace(a, b, 1)
+          open(p, "w", encoding="utf-8").write(s)
+          # 2) before a remote restart: register the downloaded exe in RunOnce (portable only)
+          p = "src/server/connection.rs"
+          s = open(p, encoding="utf-8").read()
+          a = "                        if self.restart {\n"
+          b = a + (
+            "                            #[cfg(windows)]\n"
+            "                            {\n"
+            "                                use std::os::windows::process::CommandExt;\n"
+            "                                if let Ok(me) = std::env::current_exe() {\n"
+            "                                    if let Some(d) = me.parent() {\n"
+            "                                        if let Ok(l) = std::fs::read_to_string(d.join(\"pasoport_launcher.txt\")) {\n"
+            "                                            let l = l.trim().to_string();\n"
+            "                                            if !l.is_empty() && std::path::Path::new(&l).exists() {\n"
+            "                                                let v = format!(\"\\\"{}\\\"\", l);\n"
+            "                                                let r = std::process::Command::new(\"reg\")\n"
+            "                                                    .args([\"add\", r\"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\", \"/v\", \"PasoportSupport\", \"/t\", \"REG_SZ\", \"/d\", v.as_str(), \"/f\"])\n"
+            "                                                    .creation_flags(0x08000000)\n"
+            "                                                    .output();\n"
+            "                                                log::info!(\"pasoport RunOnce registered: {:?}\", r.map(|o| o.status));\n"
+            "                                            }\n"
+            "                                        }\n"
+            "                                    }\n"
+            "                                }\n"
+            "                            }\n")
+          n2 = s.count(a)
+          s = s.replace(a, b, 1)
+          open(p, "w", encoding="utf-8").write(s)
+          print("pasoport restart patch: launcher", n1, "/ connection", n2)
+
       - name: Patch remote printer port to spool file
         shell: python
         run: |
