@@ -426,6 +426,23 @@ jobs:
           open(p, "w", encoding="utf-8").write(s)
           print("pasoport restart patch: launcher", n1, "/ connection", n2)
 
+      - name: pasoport - custom slogan
+        continue-on-error: true
+        shell: python
+        run: |
+          import glob, re
+          ja = "We'll be alright"
+          en = "Pasoport - PC support service"
+          n = 0
+          for p in glob.glob("src/lang/*.rs"):
+              s = open(p, encoding="utf-8").read()
+              text = ja if p.endswith("ja.rs") else en
+              s, k = re.subn(r'\("Slogan_tip", "[^"]*"\)', '("Slogan_tip", "' + text + '")', s)
+              if k:
+                  open(p, "w", encoding="utf-8").write(s)
+                  n += k
+          print("pasoport slogan patch:", n)    
+
       - name: Patch remote printer port to spool file
         shell: python
         run: |
