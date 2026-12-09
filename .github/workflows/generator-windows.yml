@@ -359,8 +359,13 @@ jobs:
           import re
           p = "flutter/lib/desktop/pages/desktop_home_page.dart"
           s = open(p, encoding="utf-8").read()
-          s, n1 = re.subn(r"(style: TextStyle\(\s*fontSize: )22(,\s*\),)", r"\g<1>30\g<2>", s, count=1)
-          s, n2 = re.subn(r"style: TextStyle\(fontSize: 34\),".replace("34","15"), "style: TextStyle(fontSize: 34, fontWeight: FontWeight.bold),", s, count=1)
+          # ID: size 30 / dark theme -> white, light theme -> ID color set in RDGen
+          s, n1 = re.subn(
+              r"(controller: model\.serverId,[\s\S]*?style: TextStyle\(\s*)fontSize: 22,(\s*)(?:color: MyTheme\.idColor,\s*)?",
+              r"\g<1>fontSize: 30,\g<2>color: Theme.of(context).brightness == Brightness.dark ? Colors.white : MyTheme.idColor,\g<2>",
+              s, count=1)
+          # password: size 34, bold
+          s, n2 = re.subn(r"style: TextStyle\(fontSize: 15\),", "style: TextStyle(fontSize: 34, fontWeight: FontWeight.bold),", s, count=1)
           open(p, "w", encoding="utf-8").write(s)
           print("pasoport font patch: ID", n1, "/ password", n2)
 
