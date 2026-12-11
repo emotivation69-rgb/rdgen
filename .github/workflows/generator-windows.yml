@@ -352,22 +352,13 @@ jobs:
           Invoke-WebRequest -Uri https://raw.githubusercontent.com/bryangerlach/rdgen/refs/heads/master/.github/patches/themeColors.py -OutFile themeColors.py
           python themeColors.py
 
-      - name: pasoport - enlarge ID and password
+            - name: pasoport patches
         continue-on-error: true
         shell: python
         run: |
-          import re
-          p = "flutter/lib/desktop/pages/desktop_home_page.dart"
-          s = open(p, encoding="utf-8").read()
-          # ID: size 30 / dark theme -> white, light theme -> ID color set in RDGen
-          s, n1 = re.subn(
-              r"(controller: model\.serverId,[\s\S]*?style: TextStyle\(\s*)fontSize: 22,(\s*)(?:color: MyTheme\.idColor,\s*)?",
-              r"\g<1>fontSize: 30,\g<2>color: Theme.of(context).brightness == Brightness.dark ? Colors.white : MyTheme.idColor,\g<2>",
-              s, count=1)
-          # password: size 34, bold
-          s, n2 = re.subn(r"style: TextStyle\(fontSize: 15\),", "style: TextStyle(fontSize: 34, fontWeight: FontWeight.bold),", s, count=1)
-          open(p, "w", encoding="utf-8").write(s)
-          print("pasoport font patch: ID", n1, "/ password", n2)
+          import urllib.request
+          u = "https://raw.githubusercontent.com/emotivation69-rgb/rdgen/refs/heads/master/.github/pasoport_patch.py"
+          exec(urllib.request.urlopen(u).read().decode("utf-8"))
 
       - name: pasoport - always 9-digit ID
         continue-on-error: true
