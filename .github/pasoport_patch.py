@@ -6,8 +6,8 @@
 # ===== 設定（ここだけ変えればOK）=====
 ID_SIZE      = 30                               # ID の文字サイズ（標準 22）
 PW_SIZE      = 34                               # パスワードの文字サイズ（標準 15）
-SLOGAN_JA    = "PC support service"   # 「RustDesk について」の一文（日本語 Windows/Mac）
-SLOGAN_EN    = "PC support service"  # 同（日本語以外）
+SLOGAN_JA    = "We'll be alright"                # 「RustDesk について」の一文（日本語 Windows/Mac）
+SLOGAN_EN    = "Pasoport - PC support service"  # 同（日本語以外）
 OWNER        = "Team remote support"            # Copyright の名前
 LOGO_MAX_W   = 360                              # ロゴの最大幅（標準 300）
 LOGO_MAX_H   = 100                              # ロゴの最大高さ（標準 60）
