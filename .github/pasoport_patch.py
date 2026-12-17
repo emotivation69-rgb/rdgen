@@ -11,6 +11,7 @@ SLOGAN_EN    = "Pasoport - PC support service"  # 同（日本語以外）
 OWNER        = "Team remote support"            # Copyright の名前
 LOGO_MAX_W   = 360                              # ロゴの最大幅（標準 300）
 LOGO_MAX_H   = 100                              # ロゴの最大高さ（標準 60）
+RUN_ELEVATED = True                             # 起動時に管理者権限を求める（管理者ユーザーなら UAC で「はい」→最初から管理者で動作）
 # =====================================
 
 import re, glob
@@ -104,7 +105,29 @@ def patch_logo():
     open(p, "w", encoding="utf-8").write(s)
     return n
 
-for f in (patch_font, patch_9digit_id, patch_restart_relaunch, patch_slogan, patch_copyright, patch_logo):
+def patch_run_elevated():
+    # Windows: the downloaded exe (portable packer) asks for admin rights at launch.
+    # highestAvailable = administrators get the UAC prompt and run elevated,
+    # standard users run normally without being blocked.
+    if not RUN_ELEVATED:
+        return "skipped"
+    p = "res/manifest.xml"
+    s = open(p, encoding="utf-8").read()
+    if "requestedExecutionLevel" in s:
+        return "already"
+    add = ('  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">\n'
+           '    <security>\n'
+           '      <requestedPrivileges>\n'
+           '        <requestedExecutionLevel level="highestAvailable" uiAccess="false"/>\n'
+           '      </requestedPrivileges>\n'
+           '    </security>\n'
+           '  </trustInfo>\n')
+    n = s.count("</assembly>")
+    s = s.replace("</assembly>", add + "</assembly>", 1)
+    open(p, "w", encoding="utf-8").write(s)
+    return n
+
+for f in (patch_font, patch_9digit_id, patch_restart_relaunch, patch_slogan, patch_copyright, patch_logo, patch_run_elevated):
     try:
         print("pasoport", f.__name__, "->", f())
     except Exception as e:
