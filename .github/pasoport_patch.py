@@ -11,7 +11,7 @@ SLOGAN_EN    = "Pasoport - PC support service"  # 同（日本語以外）
 OWNER        = "Team remote support"            # Copyright の名前
 LOGO_MAX_W   = 360                              # ロゴの最大幅（標準 300）
 LOGO_MAX_H   = 100                              # ロゴの最大高さ（標準 60）
-RUN_ELEVATED = True                             # 起動時に管理者権限を求める（管理者ユーザーなら UAC で「はい」→最初から管理者で動作）
+RUN_ELEVATED = False                             # 起動時に管理者権限を求める（管理者ユーザーなら UAC で「はい」→最初から管理者で動作）
 # =====================================
 
 import re, glob
